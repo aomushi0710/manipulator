@@ -120,10 +120,10 @@ func _on_tab_changed(tab: BattlelogData.Tab) -> void:
 			.set_parallel()
 		)
 		dialog_expand_tween.tween_property(
-			self, "size:y", 994, 0.5
+			self, "size:y", 900, 0.5
 		).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_EXPO)
 		dialog_expand_tween.tween_property(
-			self, "position:y", 76, 0.5
+			self, "position:y", 170, 0.5
 		).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_EXPO)
 		dialog_expand_tween.tween_property(
 			next_page_arrow, "modulate:a", 0, 0.5
@@ -189,7 +189,7 @@ func text_animation(tab: BattlelogData.Tab, page: int) -> void:
 		return
 	
 	label.visible_characters = 0
-	if text_data[tab].image[page] != null: # 画像が存在する時
+	if text_data[tab].image.size() > page and text_data[tab].image[page] != null: # 画像が存在する時
 		container.alignment = BoxContainer.ALIGNMENT_BEGIN
 		var image = text_data[tab].image[page] ## 挿入される画像
 		image.custom_minimum_size = image.size
