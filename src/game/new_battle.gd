@@ -234,36 +234,19 @@ func monster_ready(is_player: bool) -> void:
 		# 敵のモンスターは技を発動してはじめてその技が抽選されていたことを知るので、このタイミングで記録する
 		enemy_monster.generated_action_log[enemy_monster.data.data.action.find(action)] += 1
 
-## [param resource]([code]Action[/code]及び[code]Ability[/code])を基に[br]
-##敵が行うターゲット選択を自動で行い、そのindexを返す関数
-func enemy_target_select(resource: Resource) -> int:
-	if resource is not Action and resource is not Ability:
-		print("ERROR:不明な型。-1を返します。")
-		return -1
-	
-	# Action型は、中のActionData型を抜き出して利用する
-	if resource is Action:
-		resource = resource.data
-	
-	var index: int ## 返り値
-	match resource.target:
-		Enums.Target.なし: # 技の代わりに特殊効果の対象を選択する
-			if resource is Action:
-				index = enemy_target_select(resource.ability[0])
-		
-		Enums.Target.近接:
-			index = player_monster.index
-		
+# TODO ランダムではなく属性相性や残りHPなどの状況を基に行動を評価するAIを実装する
+## [enum Enums.Target]に対応して、敵が効果の発動先を指定し、そのindexを返します
+func _decide_primary_target_index(target: Enums.Target) -> int:
+	var index: int
+	match target:
 		Enums.Target.遠隔:
 			index = get_random_index(true)
-		
-		Enums.Target.自分:
-			index = enemy_monster.index
 		
 		Enums.Target.味方単体:
 			index = get_random_index(false)
 		
-		Enums.Target.敵全体, Enums.Target.味方全体, Enums.Target.敵味方全体:
+		# どの対象を選んだ場合も、発動対象が変化しない場合
+		_:
 			index = -1
 	
 	return index
