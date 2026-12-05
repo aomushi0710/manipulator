@@ -528,8 +528,8 @@ func execute_item(is_player: bool, monster: BattleMonster, item: Item, index: in
 	await buttons.dialog_tab.text_setter(BattlelogData.new([
 		"%s Lv.%dを使った！" % [item.name, item.get_level()]
 	]))
-	var target_list: Array[BattleMonster] = target_setting(is_player, item, index)
-	for target: BattleMonster in target_list:
+	var hit_targets: Array[BattleMonster] = _resolve_hit_target_indices(is_player, item.target, index)
+	for target: BattleMonster in hit_targets:
 		match item.id:
 			1: # ライフポーション
 				await _play_item_animation(item, target)
@@ -663,87 +663,81 @@ func battle_finish(is_victory: bool) -> void:
 ## 選ばれた敵または味方のindexである[param primary_target_index]を基にして技・特殊効果・アイテム[param resource]
 ## の発動先をリストにして返す関数[br]
 ## [param is_player]発動者がプレイヤーなら[code]true[/code]、敵なら[code]false[/code]。
-func target_setting(is_player: bool, resource: Resource, index: int
-) -> Array[BattleMonster]:
-	var target_list: Array[BattleMonster] = [] # 特殊効果の発動対象
-	
-	# 技でも特殊効果でもアイテムでもなければ中断
-	if resource is not ActionData and resource is not Ability and resource is not Item:
-		print("不明な型です")
-		return []
+func _resolve_hit_target_indices(is_player: bool, target: Enums.Target, primary_target_index: int) -> Array[BattleMonster]:
+	var hit_targets: Array[BattleMonster] = [] # 特殊効果の発動対象
 	
 	if is_player:
-		match resource.target:
+		match target:
 			Enums.Target.近接:
 				for mon in enemy_deck:
 					if mon.on_field:
-						target_list.append(mon)
+						hit_targets.append(mon)
 						break
 			
 			Enums.Target.遠隔:
-				target_list.append(enemy_deck[index])
+				hit_targets.append(enemy_deck[primary_target_index])
 			
 			Enums.Target.敵全体:
 				for mon in enemy_deck:
 					if not mon.is_died:
-						target_list.append(mon)
+						hit_targets.append(mon)
 			
 			Enums.Target.自分:
 				for mon in player_deck:
 					if mon.on_field:
-						target_list.append(mon)
+						hit_targets.append(mon)
 						break
 			
 			Enums.Target.味方単体:
-				target_list.append(player_deck[index])
+				hit_targets.append(player_deck[primary_target_index])
 			
 			Enums.Target.味方全体:
 				for mon in player_deck:
 					if not mon.is_died:
-						target_list.append(mon)
+						hit_targets.append(mon)
 			
 			Enums.Target.敵味方全体:
 				for deck: Array[BattleMonster] in [enemy_deck, player_deck]:
 					for mon in deck:
 						if not mon.is_died:
-							target_list.append(mon)
+							hit_targets.append(mon)
 	else:
-		match resource.target:
+		match target:
 			Enums.Target.近接:
 				for mon in player_deck:
 					if mon.on_field:
-						target_list.append(mon)
+						hit_targets.append(mon)
 						break
 			
 			Enums.Target.遠隔:
-				target_list.append(player_deck[index])
+				hit_targets.append(player_deck[primary_target_index])
 			
 			Enums.Target.敵全体:
 				for mon in player_deck:
 					if not mon.is_died:
-						target_list.append(mon)
+						hit_targets.append(mon)
 			
 			Enums.Target.自分:
 				for mon in enemy_deck:
 					if mon.on_field:
-						target_list.append(mon)
+						hit_targets.append(mon)
 						break
 			
 			Enums.Target.味方単体:
-				target_list.append(enemy_deck[index])
+				hit_targets.append(enemy_deck[primary_target_index])
 			
 			Enums.Target.味方全体:
 				for mon in enemy_deck:
 					if not mon.is_died:
-						target_list.append(mon)
+						hit_targets.append(mon)
 			
 			Enums.Target.敵味方全体:
 				for deck: Array[BattleMonster] in [player_deck, enemy_deck]:
 					for mon: BattleMonster in deck:
 						if not mon.is_died:
-							target_list.append(mon)
+							hit_targets.append(mon)
 	
-	return target_list
+	return hit_targets
 
 ## 属性倍率計算機(1属性)
 func attribute(o: int,d: int):
