@@ -80,7 +80,7 @@ func setup() -> void:
 	player_next_index = 2
 	_on_change_button_up()
 	
-	await battle_start_animation()
+	await _play_battle_start_animation()
 	
 	# シーン遷移アニメーション
 	tween = self.create_tween() # monster出現アニメーション
@@ -153,8 +153,8 @@ func monster_setup() -> void:
 			# モンスター行動可能通知シグナル
 			monster.monster_ready.connect(monster_ready.bind(monster.is_player))
 
-## バトル開始カットインのアニメーション
-func battle_start_animation() -> void:
+## バトル開始カットインのアニメーションを再生します
+func _play_battle_start_animation() -> void:
 	tween = self.create_tween()
 	tween.tween_interval(0.5)
 	tween.tween_property(battle_start_label, "scale", Vector2(1.2, 1.2), 0.4).from(Vector2.ZERO)
@@ -182,50 +182,54 @@ func battle_start_animation() -> void:
 		buttons.dialog_tab.now_flavor_text = BattlelogData.new(["ついにこの戦いが始まった。"], false)
 		buttons.dialog_tab.text_setter(buttons.dialog_tab.now_flavor_text)
 
-# spdgaugeが溜まり行動可能になった時
+## [BattleMonster]の[SpeedBar]が溜まり行動可能になった時、
 func monster_ready(is_player: bool) -> void:
-	# spdゲージ停止
 	player_monster.spd_bar.set_process(false)
 	enemy_monster.spd_bar.set_process(false)
+	
+	# ゲージが同時に溜まった場合、味方の行動を優先する
 	if player_monster.spd_bar.value == enemy_monster.spd_bar.value:
 		enemy_monster.spd_bar.value -= 10
 	
-	if is_player: # プレイヤーが行動可能になった時
+	if is_player:
 		buttons.is_player_turn = true
 		buttons.dialog_tab.set_tab_disabled(1, false)
 		buttons.dialog_tab.set_tab_disabled(2, false)
-		buttons.monster = player_monster # 現在フィールドにいるモンスターを渡す
+		buttons.monster = player_monster
+		
 		var original_mp: int = player_monster.data.MP ## MP回復前の値を保持しておく 
-		player_monster.mp_setter(player_monster.data.supplyMP, false) # mp回復
+		player_monster.mp_setter(player_monster.data.supplyMP, false)
 		
-		for button in buttons.action_container.get_children(): # 全てのボタンを一旦削除
-			button.queue_free()
+		for button in buttons.action_container.get_children():
+			button.queue_free() # 全てのボタンを一旦削除
+		
 		# 抽選された技をactionコンテナに追加
-		for i in len(player_monster.available_action):
-			var instance := Global.ACTION_BUTTON.instantiate() as ActionButton
-			buttons.action_container.add_child(instance)
-			instance.action = player_monster.available_action[i].data
-			instance.button_up.connect(select_command.bind(i))
+		for i in player_monster.available_action.size():
+			var action_button := Global.ACTION_BUTTON.instantiate() as ActionButton
+			buttons.action_container.add_child(action_button)
+			action_button.action = player_monster.available_action[i].data
+			action_button.button_up.connect(select_command.bind(i))
 		
-		# 全てのボタン有効化
 		for button in buttons.main_buttons.get_children() as Array[Button]:
 			button.disabled = false
+		
 		# dialog更新
-		if tutorial_mode == false:
+		if not tutorial_mode:
 			var text: Array[String] = set_ready_text(player_monster, original_mp)
 			buttons.dialog_tab.text_setter(BattlelogData.new(text, false)) # 味方の時はコマンド選択を待つ
 		else:
 			player_ready.emit()
+	
 	else:
 		var original_mp: int = enemy_monster.data.MP ## MP回復前の値を保持しておく
 		enemy_monster.mp_setter(enemy_monster.data.supplyMP, false)
 		
-		enemy_next_index = get_random_index(false) # 相手側の次に行動するモンスターをランダムにチェンジ
+		enemy_next_index = get_random_index(false) # 相手の交代予約をランダムに行う
 		
 		var text: Array[String] = set_ready_text(enemy_monster, original_mp)
 		await buttons.dialog_tab.text_setter(BattlelogData.new(text))
 		
-		var button_index := randi() % 4 # 味方モンスターと同じ変数名を使用
+		var button_index := randi() % 4 ## 候補となる4つの技からランダムに選ばれたindex
 		var action := enemy_monster.available_action[button_index]
 		var action_index: int = enemy_target_select(action)
 		
@@ -251,21 +255,21 @@ func _decide_primary_target_index(target: Enums.Target) -> int:
 	
 	return index
 
-## 味方か敵かを指定し、生きている敵のindexをランダムに返します
+## 味方か敵かを指定し、生きている[BattleMonster]のindexをランダムに返します
 func get_random_index(is_player: bool) -> int:
-	var target_indexs: PackedInt32Array
+	var target_indices: PackedInt32Array ## ターゲットとして選択可能なindexの一覧
 	for i in range(3):
 		if is_player:
 			if not player_deck[i].is_died:
-				target_indexs.append(i)
+				target_indices.append(i)
 		else:
 			if not enemy_deck[i].is_died:
-				target_indexs.append(i)
+				target_indices.append(i)
 	
-	if target_indexs.is_empty():
+	if target_indices.is_empty():
 		return -1
 	
-	return target_indexs[randi() % target_indexs.size()]
+	return target_indices[randi() % target_indices.size()]
 
 ## モンスターを引数として、そのモンスターが行動可能になった時に表示されるテキストを返す関数
 ## 引数mpは、mpが自動回復する前に保持されていたmp。比較用に利用する
@@ -319,62 +323,53 @@ func _on_battle_monster_switch_reserved(i: int) -> void:
 func select_command(i: int) -> void:
 	buttons._on_action_button_selected(i)
 
-## [param monster]が[param action]を発動する関数[br]
-## 発動対象は[param monster]が味方か敵かどうかと[param index]によって、
-## [code]target_setting[/code]関数を用いて決定される。[br][br]
-## この関数が特殊効果[code]AbilityExtra[/code]によって呼ばれる場合、
-## [param extra]は[code]true[/code]で呼ぶ。(デフォルトは[code]false[/code])
-func command_selected(monster: BattleMonster, action: ActionData, index: int, 
-extra: AbilityExtra = null) -> void:
+## [param index]で[method _resolve_hit_target_indices]を呼び出し、[BattleMonster]が[ActionData]を発動します[br]
+## この関数が[AbilityExtra]によって呼ばれる場合、[param extra]にはその[AbilityExtra]を指定します
+func execute_action(monster: BattleMonster, action: ActionData, index: int, extra: AbilityExtra = null) -> void:
 	buttons.is_player_turn = false
 	buttons.dialog_tab.set_tab_disabled(1, true)
 	buttons.dialog_tab.set_tab_disabled(2, true)
 	
 	# 味方または相手が全滅している時
-	if (
-		(Global.e1_death and Global.e2_death and Global.e3_death) or 
-		(Global.p1_death and Global.p2_death and Global.p3_death)
-	):
+	if (Global.e1_death and Global.e2_death and Global.e3_death) or (Global.p1_death and Global.p2_death and Global.p3_death):
 		return
 	
 	monster.spd_bar.value = 0
 	
-	# 発動可能な技かどうかチェック
-	if await action_checker(monster, action) == false:
+	if not await _can_execute_action(monster, action):
 		turn_end(monster)
 		return
 	
 	var dialog_text: Array[String] = [] ## ダイアログに表示するテキストを収納する
 	var damage: int ## 与えたダメージの記録用
 	
-	 # mp消費処理
+	# mp消費
 	if action.mp > 0:
 		dialog_text.append(monster.mp_setter(-action.mp, true))
 		monster.mp_used.emit(action.mp)
 	# AbilityExtraによって発動した技かどうかで表示メッセージを変える
-	if extra == null:
-		dialog_text.append("%s の %s！" % 
-		[monster.data.get_monsterform().name, action.name])
+	if not extra:
+		dialog_text.append("%s の %s！" % [monster.data.get_monsterform().name, action.name])
 	else:
 		dialog_text.append(extra.battle_log_message)
 	
 	await buttons.dialog_tab.text_setter(BattlelogData.new(dialog_text))
 	
-	# 進化技の時
+	# 進化技
 	if action.id == 10001 or action.id == 10002:
 		dialog_text = monster.evolution(action.id)
 		await buttons.dialog_tab.text_setter(BattlelogData.new(dialog_text))
 	
-	# 全ての特殊能力について順番に処理
-	for i in len(action.ability):
+	# ダメージ判定の前に発動する特殊効果
+	for i in action.ability.size():
 		if action.ability[i].timing == Ability.Timing.前:
-			await execute_ability(monster, action.ability[i], index)
+			await _execute_ability(monster, action.ability[i], index)
 	
-	# 攻撃をする技なら
+	# ダメージ
 	if action.power > 0:
-		var target_list := target_setting(monster.is_player, action, index)
+		var hit_targets := _resolve_hit_target_indices(monster.is_player, action.target, index)
 		
-		for target: BattleMonster in target_list: # 対象にダメージをあたえる
+		for target: BattleMonster in hit_targets:
 			var damage_array = damage_calc(action, monster, target)
 			damage = damage_array[0]
 			dialog_text.clear()
@@ -383,23 +378,22 @@ extra: AbilityExtra = null) -> void:
 			dialog_text.append(text)
 			await buttons.dialog_tab.text_setter(BattlelogData.new(dialog_text))
 	
-			if target.data.HP <= 0: # 死亡時処理
+			if target.data.HP <= 0:
 				await target.dead(player_monster, enemy_monster)
 	
-	# 全ての特殊能力について順番に処理
-	for i in len(action.ability):
+	# ダメージ判定の後に発動する特殊効果
+	for i in action.ability.size():
 		if action.ability[i].timing == Ability.Timing.後:
-			await execute_ability(monster, action.ability[i], index, damage)
+			await _execute_ability(monster, action.ability[i], index, damage)
 	
 	# AbilityExtraによって発動した技ならばそのまま元の処理に戻り、そうでないならターン終了
 	if extra == null:
 		turn_end(monster)
 
-## [param monster]と[param action]を基に何らかの理由で発動できない技の場合に中断する関数。[br]
-## 発動可能な技の場合[code]true[/code]を返し、発動不可な技の場合[code]false[/code]を返す。
-func action_checker(monster: BattleMonster, action: ActionData) -> bool:
+## [BattleMonster]と[ActionData]を基に、技が発動可能かどうかを返します
+func _can_execute_action(monster: BattleMonster, action: ActionData) -> bool:
 	# 第1形態から最終形態にスキップするのを防止
-	if not await evolution_action_checker(monster, action):
+	if not await _can_evolve(monster, action):
 		return false
 	# mpが足りない場合
 	if monster.data.MP < action.mp:
@@ -411,32 +405,25 @@ func action_checker(monster: BattleMonster, action: ActionData) -> bool:
 	
 	return true
 
-## 進化が現在の形態で可能かどうかを調べる関数
-func evolution_action_checker(monster: BattleMonster, action: ActionData) -> bool:
+## 現在の形態で進化可能かどうかを返します
+func _can_evolve(monster: BattleMonster, action: ActionData) -> bool:
 	match monster.data.form:
 		Monster.Form.第一形態:
 			if action.id > 10001:
-				await buttons.dialog_tab.text_setter(BattlelogData.new([
-					"[color=yellow]%s はまだ第3形態には進化できない！[/color]\n" % 
-					monster.data.get_monsterform().name +
-					"先に第2形態に進化してください！"
-				]))
+				await buttons.dialog_tab.text_setter(BattlelogData.new(["[color=yellow]%s はまだ第3形態には進化できない！[/color]\n先に第2形態に進化してください！" % monster.data.get_monsterform().name]))
 				return false
 	
 	return true
 
-## 特殊効果[param ability]を発動する関数[br]
-## [param monster]はその技を発動したモンスター[br]
-## [param index]でどの敵が対象かを割り出す[code]target_setting[/code]関数を呼び出す[br]
-## 後で発動するabilityの場合は、[param damage]を利用することがある。デフォルトは0
-func execute_ability(monster: BattleMonster, ability: Ability, index: int, 
-damage: int = 0) -> void:
+## [param index]で[method _resolve_hit_target_indices]を呼び出し、[BattleMonster]に発動された[ActionData]が持つ[Ability]を発動します[br]
+## [Ability]が後で発動される場合は、[param damage]の数値を利用することがあります。
+func _execute_ability(monster: BattleMonster, ability: Ability, index: int, damage: int = 0) -> void:
 	if randi() % 100 + 1 > ability.chance: # 確率範囲外ならその効果の処理スキップ
 		return
 	
-	var target_list := target_setting(monster.is_player, ability, index)
+	var hit_targets := _resolve_hit_target_indices(monster.is_player, ability.target, index)
 	
-	for target in target_list: # 全ての対象について順番に処理
+	for target in hit_targets: # 全ての対象について順番に処理
 		if ability is AbilityEffect: # 状態異常 TODO 未実装
 			pass
 		
@@ -530,10 +517,10 @@ damage: int = 0) -> void:
 			await buttons.dialog_tab.text_setter(BattlelogData.new([dialog_text]))
 		
 		elif ability is AbilityExtra: # 連続攻撃
-			await command_selected(monster, ability.action, index, ability)
+			await execute_action(monster, ability.action, index, ability)
 
 
-func item_selected(is_player: bool, monster: BattleMonster, item: Item, index: int) -> void:
+func execute_item(is_player: bool, monster: BattleMonster, item: Item, index: int) -> void:
 	buttons.is_player_turn = false
 	buttons.dialog_tab.set_tab_disabled(1, true)
 	buttons.dialog_tab.set_tab_disabled(2, true)
@@ -545,12 +532,12 @@ func item_selected(is_player: bool, monster: BattleMonster, item: Item, index: i
 	for target: BattleMonster in target_list:
 		match item.id:
 			1: # ライフポーション
-				await item_animation(item, target)
+				await _play_item_animation(item, target)
 				var text: String = target.hp_setter( # 最終的には小数点切り捨て
 					target.data.maxHP * (item.get_power(item.get_level()) / 100.0), true)
 				await buttons.dialog_tab.text_setter(BattlelogData.new([text]))
 			2: # マナポーション
-				await item_animation(item, target)
+				await _play_item_animation(item, target)
 				var text: String = target.mp_setter( # 最終的には小数点切り捨て
 					target.data.maxMP * (item.get_power(item.get_level()) / 100.0), true)
 				await buttons.dialog_tab.text_setter(BattlelogData.new([text]))
@@ -558,28 +545,27 @@ func item_selected(is_player: bool, monster: BattleMonster, item: Item, index: i
 	turn_end(monster)
 
 ## アイテム使用時のアニメーションを再生する関数
-func item_animation(item: Item, monster: BattleMonster) -> void:
+func _play_item_animation(item: Item, monster: BattleMonster) -> void:
 	match item.id:
 		1, 2: # ライフポーション、マナポーション
 			# ポーションを投げてモンスターに当てるアニメーション
-			var item_node = TextureRect.new()
+			var item_node := TextureRect.new()
 			item_node.texture = item.image
 			item_node.position = Vector2(500, 350)
 			item_node.pivot_offset = item_node.size / 2
 			add_child(item_node)
-			var item_tween: Tween = item_node.create_tween().bind_node(item_node)
-			item_tween.tween_property(item_node, "rotation_degrees", 360, 0.5)
-			item_tween.parallel().tween_property(item_node, "position:y", 222, 0.5)
-			item_tween.parallel().tween_property(item_node, "scale", Vector2(0.8, 0.8), 0.5)
-			item_tween.parallel().tween_property(item_node, "modulate:a", 0.8, 0.5)
-			item_tween.tween_callback(func(): item_node.rotation_degrees = -360)
-			item_tween.tween_property(item_node, "rotation_degrees", 360, 1)
-			item_tween.parallel().tween_property(item_node, "position", monster.position, 1)\
-			.set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_EXPO)
-			item_tween.parallel().tween_property(item_node, "scale", Vector2(0.4, 0.4), 1)\
-			.set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_EXPO)
-			item_tween.parallel().tween_property(item_node, "modulate:a", 0, 1)\
-			.set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_EXPO)
+			
+			var item_tween: Tween = item_node.create_tween().bind_node(item_node).set_parallel()
+			item_tween.tween_property(item_node, ^"rotation_degrees", 360, 0.5)
+			item_tween.tween_property(item_node, ^"position:y", 222, 0.5)
+			item_tween.tween_property(item_node, ^"scale", Vector2(0.8, 0.8), 0.5)
+			item_tween.tween_property(item_node, ^"modulate:a", 0.8, 0.5)
+			
+			item_tween.chain().tween_property(item_node, ^"rotation_degrees", 360, 1).from(-360)
+			item_tween.set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_EXPO)
+			item_tween.tween_property(item_node, ^"position", monster.position, 1)
+			item_tween.tween_property(item_node, ^"scale", Vector2(0.4, 0.4), 1)
+			item_tween.tween_property(item_node, ^"modulate:a", 0, 1)
 			await item_tween.finished
 			item_node.queue_free()
 
@@ -674,7 +660,7 @@ func battle_finish(is_victory: bool) -> void:
 			"左下の戻るボタンを押してバトルを終了 "
 		], false))
 
-## 選ばれた敵または味方の[param index]を基にして技・特殊効果・アイテム[param resource]
+## 選ばれた敵または味方のindexである[param primary_target_index]を基にして技・特殊効果・アイテム[param resource]
 ## の発動先をリストにして返す関数[br]
 ## [param is_player]発動者がプレイヤーなら[code]true[/code]、敵なら[code]false[/code]。
 func target_setting(is_player: bool, resource: Resource, index: int
