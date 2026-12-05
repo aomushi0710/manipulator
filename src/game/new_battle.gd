@@ -231,9 +231,23 @@ func monster_ready(is_player: bool) -> void:
 		
 		var button_index := randi() % 4 ## 候補となる4つの技からランダムに選ばれたindex
 		var action := enemy_monster.available_action[button_index]
-		var action_index: int = enemy_target_select(action)
 		
-		command_selected(enemy_monster, action.data, action_index)
+		var requires_target_selection: bool = false ## 効果の発動対象を指定する必要があるかどうか
+		var first_requires_target_selection_index: int ## 効果の発動対象を指定する必要がある最初の特殊効果のindex
+		for i in action.data.ability.size():
+			if action.data.ability[i].target == Enums.Target.遠隔 or action.data.ability[i].target == Enums.Target.味方単体:
+				requires_target_selection = true
+				first_requires_target_selection_index = i
+				break
+		
+		var primary_target_index: int ## 効果の発動対象として選ばれた[member BattleMonster.index]
+		# 技自体はダメージを持たず特殊効果のみを発動する場合は、1つ目の特殊効果の対象を基に決定する
+		if action.data.target != Enums.Target.遠隔 and action.data.target != Enums.Target.味方単体 and requires_target_selection:
+			primary_target_index = _decide_primary_target_index(action.data.ability[first_requires_target_selection_index].target)
+		else:
+			primary_target_index = _decide_primary_target_index(action.data.target)
+		
+		execute_action(enemy_monster, action.data, primary_target_index)
 		enemy_monster.generated_action.remove_at(button_index)
 		# 敵のモンスターは技を発動してはじめてその技が抽選されていたことを知るので、このタイミングで記録する
 		enemy_monster.generated_action_log[enemy_monster.data.data.action.find(action)] += 1
