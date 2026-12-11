@@ -575,7 +575,7 @@ func target_button_up(i: int) -> void:
 	if selected_action_button:
 		selected_action_button.queue_free()
 	
-	battle_node.command_selected(monster, selected_action, i)
+	battle_node.execute_action(monster, selected_action, i)
 	
 	await hide_target_button()
 	show_main_button() # 最初の表示に戻す ボタンは利用不可のまま
@@ -588,7 +588,7 @@ func item_target_button_up(i: int) -> void:
 	for child in target_buttons.get_children():
 		child.disabled = true
 	
-	get_parent().item_selected(true, monster, selected_item, i)
+	get_parent().execute_item(true, monster, selected_item, i)
 	
 	await hide_item_target_button()
 	show_main_button()
