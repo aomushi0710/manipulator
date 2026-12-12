@@ -20,6 +20,8 @@ var _current_element_index: int = 0
 		
 		if _tween and _tween.is_running():
 			_tween.kill()
+			_current_element_index = 0
+			_element_texture.self_modulate.a = 1.0
 		
 		_update_ui()
 
