@@ -5,75 +5,73 @@ extends Button
 
 signal action_button_up(act: ActionData) ## [ActionButton]が押された時に発行されます
 
-var tween: Tween ## 属性アイコン点滅アニメーション
-var n: int = 0 ## 属性アイコン点滅用
+var _tween: Tween
+var _current_element_index: int = 0
 
-@export var action: ActionData: ## 技
+@export var action: ActionData:
 	set(act):
 		if action == act:
 			return
+			
 		action = act
 		
 		if not is_node_ready():
 			return
-		if tween and tween.is_running():
-			tween.kill()
 		
-		_update()
+		if _tween and _tween.is_running():
+			_tween.kill()
+		
+		_update_ui()
 
-@onready var element := %Element as TextureRect
-@onready var background := %Background as TextureRect
+@onready var _element_texture := %Element as TextureRect
+@onready var _background_texture := %Background as TextureRect
 
 func _ready() -> void:
 	button_up.connect(_on_button_up)
-	_update()
+	_update_ui()
 
 ## 既存の[signal BaseButton.button_up]を中継し[signal action_button_up]を発行します
 func _on_button_up() -> void:
 	action_button_up.emit(action)
 
-## 現在の[ActionData]に応じてUIを更新します
-func _update() -> void:
-	background.texture = background.texture.duplicate(true)
-	var gradient: Gradient = background.texture.gradient ## 背景のグラデーション
+## [member action]が変更された時、UIを更新します
+func _update_ui() -> void:
+	_background_texture.texture = _background_texture.texture.duplicate(true)
+	var gradient: Gradient = _background_texture.texture.gradient ## 背景のグラデーション
 	if not action:
-		text = " "
-		element.hide()
+		text = ""
+		_element_texture.hide()
 		gradient.colors = PackedColorArray([Color.BLACK])
+		return
+	
+	text = action.name
+	_element_texture.texture = action.element[0].icon
+	_element_texture.show()
+	
+	if action.element.size() <= 1: # 複数属性ではない時
+		gradient.colors = PackedColorArray([action.element[0].color.darkened(0.5), action.element[0].color])
+		gradient.offsets = PackedFloat32Array([1.0 / 3.0, 2.0 / 3.0])
 	else:
-		text = action.name
-		element.texture = action.element[0].icon
-		element.show()
-		if len(action.element) <= 1: # 複数属性ではない時
-			gradient.colors = PackedColorArray(
-				[action.element[0].color.darkened(0.5), action.element[0].color])
-			gradient.offsets = PackedFloat32Array([1.0 / 3.0, 2.0 / 3.0])
-		else: # 複数の属性を持つ技の時
-			var color_list: PackedColorArray
-			for ele: Element in action.element: # 属性の色をリストに全て登録
-				color_list.append(ele.color)
-			gradient.colors = color_list
-			
-			var offset_list: PackedFloat32Array
-			for i in len(color_list): # グラデーションの位置をリストに全て登録
-				offset_list.append((i + 1.0) / (len(color_list) + 1.0)) # 色数によって変動
-			gradient.offsets = offset_list
-			
-			blink()
+		gradient.colors = PackedColorArray(action.element)
+		
+		var element_count: int = action.element.size()
+		var offsets: PackedFloat32Array ## 属性数によって算出される[member Gradient.offsets]
+		offsets.resize(element_count)
+		for i in element_count:
+			offsets[i] = (i + 1.0) / (element_count + 1.0)
+		gradient.offsets = offsets
+		
+		_start_element_blink()
 
-## 点滅関数
-func blink() -> void:
-	tween = create_tween().bind_node(element)
-	tween.set_loops() # 以下をループ
-	tween.tween_property(element, "self_modulate:a", 0, 1)\
-	.set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUINT)
-	tween.tween_callback(Callable(self, "change"))
-	tween.tween_property(element, "self_modulate:a", 1, 1)\
-	.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUINT)
+## 技が複数の属性を持つ場合にのみ呼ばれ、属性アイコンを点滅させながら切り替えるアニメーションを再生します
+func _start_element_blink() -> void:
+	_tween = _element_texture.create_tween().set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUINT)
+	_tween.set_loops()
+	_tween.tween_property(_element_texture, ^"self_modulate:a", 0.0, 1.0)
+	_tween.tween_callback(_advance_element_icon)
+	_tween.tween_property(_element_texture, ^"self_modulate:a", 1.0, 1.0)
 
-## blink()用更新関数
-func change() -> void:
-	n += 1
-	if n >= len(action.element): # 無効なindexを取らないように初期化
-		n = 0
-	element.texture = action.element[n].icon
+## アイコンを次の属性のものに切り替えます
+func _advance_element_icon() -> void:
+	_current_element_index = (_current_element_index + 1) % action.element.size()
+	_element_texture.texture = action.element[_current_element_index].icon
