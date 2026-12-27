@@ -27,6 +27,9 @@ const STATUS_BAR_TEXT: Array[String] = [
 @onready var action_container := %ActionContainer as VBoxContainer
 @onready var pie_chart := %PieChart as PieChart
 
+@onready var statistics_data_container := %StatisticsDataContainer as VBoxContainer
+@onready var elements_ratio_label := %ElementsRatio as RichTextLabel
+
 @onready var action_select := %ActionSelect as Control
 @onready var slider := %ChanceSettingSlider as HSlider
 @onready var spinbox := %ChanceSettingSpinBox as SpinBox
@@ -83,7 +86,7 @@ func on_mode_entered() -> void:
 		chances.resize(len(actions))
 	
 	# 円グラフ生成
-	pie_chart_update()
+	update_pie_chart()
 	
 	setting_action_button()
 
@@ -182,12 +185,14 @@ callback: Callable = Callable()) -> void:
 		tween.tween_callback(callback)
 
 ## 選択中の技出現確率円グラフ更新関数
-func pie_chart_update() -> void:
+func update_pie_chart() -> void:
 	var float_chances: Array[float]
 	float_chances.assign(chances)
 	pie_chart.actions = Global.action_to_actiondata(actions)
 	pie_chart.chances = float_chances
 	pie_chart.queue_redraw()
+	
+	_update_statistics_data()
 
 ## 全ての[Action]を[ActionSettingButton]として追加する関数
 func setting_action_button() -> void:
@@ -367,7 +372,7 @@ func _on_action_button_delete_button_up(action: Action) -> void:
 	else:
 		chances[actions.find(action)] = 0
 	
-	pie_chart_update()
+	update_pie_chart()
 
 ## slider及びspinboxの値が変更された時に、反映させる関数
 func _on_chance_value_changed(value: int) -> void:
@@ -386,7 +391,7 @@ func _on_chance_value_changed(value: int) -> void:
 		DialogManager.hide_dialog()
 	else:
 		chances[index] = value # 技一覧の確率と円グラフを更新
-		pie_chart_update()
+		update_pie_chart()
 	
 	for node: Range in [slider, spinbox]: # sliderとspinboxを更新
 		node.set_value_no_signal(value)
@@ -398,7 +403,7 @@ func _on_chance_value_changed(value: int) -> void:
 func _on_random_button_up() -> void:
 	selected_monster.random_action_selector()
 	chances = selected_monster.chance
-	pie_chart_update()
+	update_pie_chart()
 	
 	for i in len(chances):
 		if actions[i] == selected_action:
@@ -410,3 +415,44 @@ func _on_random_button_up() -> void:
 
 func _on_control_status_mode_confirm_button_up() -> void:
 	selected_monster_changed.emit(selected_monster)
+
+## [method update_pie_chart]で呼ばれ、現在の出現確率を基に各種統計情報を算出して表示します
+func _update_statistics_data() -> void:
+	var elements_count: int = 13 ## 属性の種類数
+	
+	var elements_ratio := PackedInt32Array() ## 各属性IDに対応する技が登録されている出現確率の合計
+	elements_ratio.resize(elements_count)
+	elements_ratio.fill(0)
+	
+	for i in pie_chart.actions.size():
+		for element in pie_chart.actions[i].element:
+			elements_ratio[element.id] += pie_chart.chances[i]
+	
+	var element_ratio_sorted_indices := PackedInt32Array() ## 出現確率が多い順にソートされた属性ID
+	element_ratio_sorted_indices.resize(elements_count)
+	for i in elements_count:
+		element_ratio_sorted_indices[i] = i
+	
+	# ソート処理
+	for i in range(1, elements_count):
+		var key_index: int = element_ratio_sorted_indices[i]
+		var key_value: int = elements_ratio[i]
+		var j: int = i - 1
+		while j >= 0 and elements_ratio[element_ratio_sorted_indices[j]] < key_value:
+			element_ratio_sorted_indices[j + 1] = element_ratio_sorted_indices[j]
+			j -= 1
+		element_ratio_sorted_indices[j + 1] = key_index
+	
+	var max_display_elements_count: int = 5 ## 表示可能な属性の最大数
+	var elements_ratio_text: String = ""
+	for i in max_display_elements_count + 1:
+		var element_ratio = elements_ratio[element_ratio_sorted_indices[i]] ## ソート後のindexで参照された属性の比率
+		if element_ratio <= 0:
+			break
+		elif i == max_display_elements_count: # 6種類以上の属性が存在する時、それ以降を"..."に省略
+			elements_ratio_text += " ..."
+			break
+		
+		elements_ratio_text += " [img=55]%s[/img]%d%%" % [Global.element_data[element_ratio_sorted_indices[i]].icon.resource_path, element_ratio]
+	
+	elements_ratio_label.text = "属性比率:" + elements_ratio_text 
