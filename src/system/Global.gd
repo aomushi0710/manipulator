@@ -26,6 +26,8 @@ const DAMAGE_TEXT: PackedScene = preload("res://scene/component/damage_text.tscn
 var viewport_width: float = ProjectSettings.get_setting("display/window/size/viewport_width")
 var viewport_height: float = ProjectSettings.get_setting("display/window/size/viewport_height")
 
+## [Elemnt]のリソースを格納した辞書
+var element_data: Dictionary[int, Element] = {}
 ## [MonsterData]のリソースを格納した辞書
 ## 各形態の情報は[member MonsterData.evolution_forms]を参照すること。
 var monster_data: Dictionary[int, MonsterData] = {}
@@ -54,10 +56,11 @@ var is_first_launch: bool = true ## 初回起動によるタイトル画面の�
 
 
 func _ready() -> void:
-	_directory_load("res://resource/monster_data/", monster_data)
-	_directory_load("res://resource/action_data/", action_data)
-	_directory_load("res://resource/item/", item_data)
-	_directory_load("res://resource/stage/", stage_data)
+	_directory_load(^"res://resource/element/", element_data)
+	_directory_load(^"res://resource/monster_data/", monster_data)
+	_directory_load(^"res://resource/action_data/", action_data)
+	_directory_load(^"res://resource/item/", item_data)
+	_directory_load(^"res://resource/stage/", stage_data)
 
 ## ディレクトリのパス[param path]を指定して読み込み、[param dict]にIDをキーとしてリソースを格納します。
 func _directory_load(path: String, dict: Dictionary) -> void:
