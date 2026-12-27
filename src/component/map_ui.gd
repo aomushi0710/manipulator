@@ -5,7 +5,7 @@ extends CanvasLayer
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_released("menu"):
+	if event.is_action_released("toggle_menu"):
 		# ダイアログが開かれている時はメニューを開けない
 		if _dialog.visible:
 			return
