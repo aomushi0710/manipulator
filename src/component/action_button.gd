@@ -50,13 +50,18 @@ func _update_ui() -> void:
 	_element_texture.texture = action.element[0].icon
 	_element_texture.show()
 	
-	if action.element.size() <= 1: # 複数属性ではない時
+	var element_count: int = action.element.size()
+	if element_count <= 1: # 複数属性ではない時
 		gradient.colors = PackedColorArray([action.element[0].color.darkened(0.5), action.element[0].color])
 		gradient.offsets = PackedFloat32Array([1.0 / 3.0, 2.0 / 3.0])
 	else:
-		gradient.colors = PackedColorArray(action.element)
+		var gradient_colors := PackedColorArray()
+		gradient_colors.resize(element_count)
+		for i in element_count:
+			gradient_colors[i] = action.element[i].color
 		
-		var element_count: int = action.element.size()
+		gradient.colors = gradient_colors
+		
 		var offsets: PackedFloat32Array ## 属性数によって算出される[member Gradient.offsets]
 		offsets.resize(element_count)
 		for i in element_count:

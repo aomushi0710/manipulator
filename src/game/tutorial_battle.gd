@@ -26,8 +26,8 @@ func _tree_paused() -> void:
 		pause_tween = pause_text.create_tween()
 		pause_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 		pause_tween.set_loops()
-		pause_tween.tween_property(pause_text, "modulate:a", 1.0, 1.0)
-		pause_tween.tween_property(pause_text, "modulate:a", 0.0, 1.0)
+		pause_tween.tween_property(pause_text, "modulate:a", 1.0, 2.0)
+		pause_tween.tween_property(pause_text, "modulate:a", 0.5, 2.0)
 	else:
 		pause_tween.kill()
 
