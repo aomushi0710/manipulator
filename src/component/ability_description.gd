@@ -213,7 +213,7 @@ func _ready() -> void:
 	
 	elif ability is AbilityExtra: # 連続攻撃
 		var element_color: Color = ability.action.element[0].color
-		if ability.action.element[0].id == 0:
+		if ability.action.element[0].id == Global.element_data[0].id:
 			element_color = Color.DIM_GRAY
 		
 		gradient.colors = [Color.WHITE, element_color]
