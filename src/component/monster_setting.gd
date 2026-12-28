@@ -29,6 +29,7 @@ const STATUS_BAR_TEXT: Array[String] = [
 
 @onready var statistics_data_container := %StatisticsDataContainer as VBoxContainer
 @onready var elements_ratio_label := %ElementsRatio as RichTextLabel
+@onready var damage_type_ratio_label := %DamageTypeRatio as RichTextLabel
 
 @onready var action_select := %ActionSelect as Control
 @onready var slider := %ChanceSettingSlider as HSlider
@@ -418,10 +419,16 @@ func _on_control_status_mode_confirm_button_up() -> void:
 
 ## [method update_pie_chart]で呼ばれ、現在の出現確率を基に各種統計情報を算出して表示します
 func _update_statistics_data() -> void:
-	var elements_count: int = 13 ## 属性の種類数
+	_update_elements_ratio_label()
+	_update_damage_type_ratio_label()
+	
+## [method update_pie_chart]で呼ばれ、現在の出現確率を基に技属性の比率を算出して表示します[br]
+## 複数属性を持つ技の場合、それぞれの属性の比率が増加するため、合計値が100%を超えることがあります。
+func _update_elements_ratio_label() -> void:
+	const ELEMENTS_COUNT: int = 13 ## 属性の種類数
 	
 	var elements_ratio := PackedInt32Array() ## 各属性IDに対応する技が登録されている出現確率の合計
-	elements_ratio.resize(elements_count)
+	elements_ratio.resize(ELEMENTS_COUNT)
 	elements_ratio.fill(0)
 	
 	for i in pie_chart.actions.size():
@@ -429,12 +436,12 @@ func _update_statistics_data() -> void:
 			elements_ratio[element.id] += pie_chart.chances[i]
 	
 	var element_ratio_sorted_indices := PackedInt32Array() ## 出現確率が多い順にソートされた属性ID
-	element_ratio_sorted_indices.resize(elements_count)
-	for i in elements_count:
+	element_ratio_sorted_indices.resize(ELEMENTS_COUNT)
+	for i in ELEMENTS_COUNT:
 		element_ratio_sorted_indices[i] = i
 	
 	# ソート処理
-	for i in range(1, elements_count):
+	for i in range(1, ELEMENTS_COUNT):
 		var key_index: int = element_ratio_sorted_indices[i]
 		var key_value: int = elements_ratio[i]
 		var j: int = i - 1
@@ -443,16 +450,28 @@ func _update_statistics_data() -> void:
 			j -= 1
 		element_ratio_sorted_indices[j + 1] = key_index
 	
-	var max_display_elements_count: int = 5 ## 表示可能な属性の最大数
-	var elements_ratio_text: String = ""
-	for i in max_display_elements_count + 1:
-		var element_ratio = elements_ratio[element_ratio_sorted_indices[i]] ## ソート後のindexで参照された属性の比率
+	const MAX_DISPLAY_ELEMENTS_COUNT: int = 5 ## 表示可能な属性の最大数
+	var elements_ratio_text: String = "属性比率:"
+	for i in MAX_DISPLAY_ELEMENTS_COUNT + 1:
+		var element_ratio: int = elements_ratio[element_ratio_sorted_indices[i]] ## ソート後のindexで参照された属性の比率
 		if element_ratio <= 0:
 			break
-		elif i == max_display_elements_count: # 6種類以上の属性が存在する時、それ以降を"..."に省略
+		elif i == MAX_DISPLAY_ELEMENTS_COUNT: # 6種類以上の属性が存在する時、それ以降を"..."に省略
 			elements_ratio_text += " ..."
 			break
 		
 		elements_ratio_text += " [img=55]%s[/img]%d%%" % [Global.element_data[element_ratio_sorted_indices[i]].icon.resource_path, element_ratio]
 	
-	elements_ratio_label.text = "属性比率:" + elements_ratio_text 
+	elements_ratio_label.text = elements_ratio_text
+
+
+func _update_damage_type_ratio_label() -> void:
+	const DAMAGE_TYPE_COUNT: int = 3
+	var damage_type_ratio := PackedInt32Array()
+	damage_type_ratio.resize(DAMAGE_TYPE_COUNT)
+	damage_type_ratio.fill(0)
+	
+	for i in pie_chart.actions.size():
+		damage_type_ratio[actions[i].data.damage_type] += pie_chart.chances[i]
+	
+	damage_type_ratio_label.text = "ダメージ分類比率:[color=red]物理[/color] %d%% / [color=dodger_blue]魔法[/color] %d%% / その他 %d%%" % [damage_type_ratio[1], damage_type_ratio[2], damage_type_ratio[0]]
