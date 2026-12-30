@@ -5,20 +5,6 @@ extends Control
 signal selected_monster_changed(monster: Monster)
 signal connect_hover_signal(node: Node)
 
-## 棒グラフの長さ1px辺りの表せる数値
-const UNIT_SCALE: Array[float]= [20, 0.25, 0.25, 1, 5, 5, 5, 5]
-const STATUS_BAR_TEXT: Array[String] = [
-	"[color=coral]HP [font_size=2]                   [/font_size][/color]:%4d", 
-	"[table=2][cell][font_size=20][color=aqua]MP\nmax   " + 
-	"[/color][/font_size][/cell][cell][center]:%4d[/center][/cell]", 
-	"[table=2][cell][font_size=20][color=aqua]MP\nsupply" + 
-	"[/color][/font_size][/cell][cell][center]:%4d[/center][/cell]", 
-	"[color=limegreen]SPD[font_size=2]                   [/font_size][/color]:%4d", 
-	"[color=orange]ATK[font_size=2]                   [/font_size][/color]:%4d", 
-	"[color=lightblue]DEF[font_size=2]                   [/font_size][/color]:%4d", 
-	"[color=dodgerblue]MAG[font_size=2]                   [/font_size][/color]:%4d", 
-	"[color=violet]RES[font_size=2]                   [/font_size][/color]:%4d"
-	]
 const ELEMENTS_COUNT: int = 13 ## 属性の種類数
 const DAMAGE_TYPE_COUNT: int = 3 ## ダメージ分類比率に表示される区分数(物理・魔法・その他)
 
@@ -53,7 +39,7 @@ var selected_monster: Monster ## [member MenuMonster.selected_monster]を参照
 var selected_action: Action ## 現在選択中の技
 var selected_skill: int = 0 ## 選ばれたスキルパターン
 var now_select_action: int = 0 ## 現在指定されている技
-var all_status_list: Array[PackedInt32Array] = []
+
 var actions: Array[Action] = [] ## モンスターが持つ技
 var chances: Array[int] = [] ## 選ばれた技の出現確率
 var text_tween: Tween
@@ -83,8 +69,6 @@ func on_mode_entered() -> void:
 		SaveManager.save_data.monster_levels[selected_monster.data.id]
 	else:
 		parent.level_spinbox.value = 1
-	# モンスターを表示
-	monster_preview()
 	
 	actions = selected_monster.data.action.duplicate()
 	# すでに登録されているものと同じモンスターを選んだ場合、その技をロード
@@ -100,100 +84,6 @@ func on_mode_entered() -> void:
 	update_pie_chart()
 	
 	setting_action_button()
-
-## モンスターの各形態のプレビュー表示を更新する関数[br]
-## [param is_text_only]が[code]false[/code]の時、棒グラフがアニメーションされる。
-func monster_preview(is_text_only: bool = false) -> void:
-	if selected_monster.data.evolution_forms.is_empty():
-		return
-	
-	# 棒グラフのアニメーションが終わるまで押せなくする
-	parent.evolution_preview_button.disabled = true
-	
-	monster_texture.texture = selected_monster.get_monsterform().image
-	monster_texture.get_child(0).get_child(0).monster = (
-		selected_monster.get_monsterform())
-	monster_texture.get_child(0).get_child(1).text = (
-		"[b][i]%s[/i][/b]" % selected_monster.get_monsterform().name)
-	
-	bar_chart_update(is_text_only)
-
-## ステータス棒グラフ更新関数[br]
-## ## [param is_text_only]が[code]false[/code]の時、棒グラフがアニメーションされる。
-func bar_chart_update(is_text_only: bool = false) -> void:
-	## 表示したいモンスターのステータス一覧
-	var status_list: PackedInt32Array = all_status_list[selected_monster.form]
-	var status_index: int = 0 ## status_listのindex指定用
-	for child in parent.status_bar.get_child(0).get_children():
-		for c in child.get_children():
-			if c is RichTextLabel: # ステータス値表示
-				c.text = STATUS_BAR_TEXT[status_index]
-				c.text = c.text % status_list[status_index]
-			
-			elif c is TextureRect: # バー生成
-				if is_text_only:
-					continue
-				
-				if c.name == "bar": # 元からあるbarだけ処理
-					# TODO 長さの表現は修正の余地あり
-					var current_bar: TextureRect = c
-					for i in range(selected_monster.form + 1):
-						var new_bar: TextureRect ## バー本体
-						var bar_length: int ## バーの長さ
-						if i == 0: # 第一形態の時、元のバーのみ処理
-							new_bar = current_bar
-							bar_length = (
-								all_status_list[i][status_index] / 
-								UNIT_SCALE[status_index]
-							)
-							new_bar.custom_minimum_size.x = 0
-						else: # 新たなバーを生成
-							new_bar = bar_chart_bar_duplicate(current_bar)
-							bar_length = (
-								(all_status_list[i][status_index] - 
-								all_status_list[i - 1][status_index]) / 
-								UNIT_SCALE[status_index]
-							)
-							child.add_child(new_bar)
-						
-						# アニメーションさせる
-						if (parent.mode == parent.Mode.ACTION or 
-							i == selected_monster.form):
-							bar_chart_animation(new_bar, bar_length)
-						else: # 他は既にセットされている
-							new_bar.custom_minimum_size.x = bar_length
-						
-						current_bar = new_bar
-				else: # 増えたbarは消す
-					c.queue_free()
-		status_index += 1
-
-## 棒グラフに用いる[param bar]ノードのサイズ[param size_x]及び色を変更して複製された、
-##新たなbarを返す関数
-func bar_chart_bar_duplicate(bar: TextureRect, size_x: int = 0) -> TextureRect:
-	var new_bar := bar.duplicate() as TextureRect
-	new_bar.custom_minimum_size.x = size_x
-	new_bar.texture = new_bar.texture.duplicate(true) as Texture2D
-	var gradient: Gradient = new_bar.texture.gradient
-	var original_color := gradient.colors[1]
-	original_color.v -= 0.25
-	gradient.colors = [Color.WHITE, original_color]
-	return new_bar
-
-## 棒グラフの指定した[param bar]ノードを伸ばしたい量[param final_val]まで
-##アニメーションさせる関数。[br]
-## またアニメーション終了後に、進化プレビューボタンを押せる状態に戻します。[br]
-## [param callback]引数を受け取ると、アニメーション終了後に呼び出します。
-func bar_chart_animation(bar: TextureRect, final_val: int, 
-callback: Callable = Callable()) -> void:
-	var tween: Tween
-	tween = get_tree().create_tween().bind_node(bar)
-	tween.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-	tween.tween_property(bar, "custom_minimum_size:x", final_val, 1)
-	tween.tween_callback(parent.evolution_preview_button.set.bind("disabled", false))
-	
-	if callback.is_valid():
-		tween.tween_callback(callback)
 
 ## 選択中の技出現確率円グラフ更新関数
 func update_pie_chart() -> void:

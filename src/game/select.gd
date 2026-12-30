@@ -83,17 +83,7 @@ var preview_form: Monster.Form:
 var level: int: ## プレビュー時のモンスターレベル
 	set(value):
 		level = value
-		# 全ての形態のステータスを更新してリストに登録
-		monster_setting.all_status_list.clear()
-		for i in len(selected_monster.data.evolution_forms):
-			monster_setting.all_status_list.append(selected_monster.data.evolution_forms[i].status_calculator(level))
-		
-		if mode == Mode.STATUS:
-			monster_setting.monster_preview()
-		elif mode == Mode.ACTION:
-			monster_setting.monster_preview(true)
-
-
+		_update_status_bar()
 
 ## 現在表示中の画面[br]
 ## この変数に代入を行う時は常に親ノードでの
@@ -137,14 +127,6 @@ var mode: Mode = Mode.DECK:
 				if mode != Mode.ACTION and mode != Mode.STATUS:
 					monster_setting.on_mode_entered()
 				
-				# 棒グラフの棒とボタンを表示するアニメーション
-				status_bar.get_child(1).show()
-				for container in status_bar.get_child(0).get_children():
-					for child in container.get_children():
-						if child is TextureRect:
-							child.show()
-				monster_setting.bar_chart_update()
-				
 				background.color_change(Color.GREEN) # 背景カラーチェンジ
 				# カメラ移動アニメーション
 				camera_tween = get_tree().create_tween().bind_node(camera)
@@ -157,17 +139,6 @@ var mode: Mode = Mode.DECK:
 			Mode.ACTION:
 				confirm_button.show()
 				status_bar.show()
-				
-				# 棒グラフの棒とボタンを隠すアニメーション
-				status_bar.get_child(1).hide()
-				for container in status_bar.get_child(0).get_children():
-					for child in container.get_children():
-						if child is TextureRect:
-							monster_setting.bar_chart_animation(
-									child, 
-									0, 
-									func(): child.hide()
-							)
 				
 				evolution_preview.hide()
 				
@@ -199,9 +170,24 @@ var mode: Mode = Mode.DECK:
 @onready var monster_select := %MonsterSelect as Control
 @onready var monster_setting := %MonsterSetting as Control
 
+@onready var status_bar := %StatusBar as StatusBar
+@onready var level_spinbox := %Level as SpinBox
+
 func _ready() -> void:
 	mode = Mode.DECK
 	help_label.connect_hover_signal($"..")
+
+## [member selected_monster]・[member preview_form]・[member level]のいずれかが変更された場合に呼ばれ、それぞれの値を利用して[member status_bar]の表示を更新します
+func _update_status_bar() -> void:
+	if not selected_monster:
+		return
+	
+	var all_form_status: Array[PackedInt32Array] = []
+	for form in selected_monster.data.evolution_forms:
+		all_form_status.append(form.status_calculator(level))
+	
+	status_bar.all_form_status = all_form_status
+	status_bar.preview_form = preview_form
 
 ## 戻るボタンの処理
 func _on_back_button_up():
@@ -287,13 +273,15 @@ func _on_confirm_button_up():
 
 ## 進化プレビューオプションボタンで形態が選択された時の処理
 func _on_option_button_item_selected(index: int) -> void:
-	preview_form = index
+	preview_form = index as Monster.Form
+	
 	match mode:
-		Mode.STATUS:
-			monster_setting.monster_preview()
+		Mode.DECK:
+			deck_menu.update(preview_form)
 		
-		Mode.ACTION:
-			monster_setting.monster_preview(true)
+		Mode.MONSTER_SELECT:
+			monster_select.update(preview_form)
+			
 
 ## レベル設定のspinbox[param level_spinbox]の[member Range.value]が変更された時、
 ##[param level]の値を更新する
