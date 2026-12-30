@@ -19,6 +19,8 @@ const STATUS_BAR_TEXT: Array[String] = [
 	"[color=dodgerblue]MAG[font_size=2]                   [/font_size][/color]:%4d", 
 	"[color=violet]RES[font_size=2]                   [/font_size][/color]:%4d"
 	]
+const ELEMENTS_COUNT: int = 13 ## 属性の種類数
+const DAMAGE_TYPE_COUNT: int = 3 ## ダメージ分類比率に表示される区分数(物理・魔法・その他)
 
 @export var parent: MenuMonster
 
@@ -30,6 +32,8 @@ const STATUS_BAR_TEXT: Array[String] = [
 @onready var statistics_data_container := %StatisticsDataContainer as VBoxContainer
 @onready var elements_ratio_label := %ElementsRatio as RichTextLabel
 @onready var damage_type_ratio_label := %DamageTypeRatio as RichTextLabel
+@onready var average_action_power_label := %AverageActionPower as RichTextLabel
+@onready var average_action_mp_label := %AverageActionMp as RichTextLabel
 
 @onready var action_select := %ActionSelect as Control
 @onready var slider := %ChanceSettingSlider as HSlider
@@ -54,6 +58,12 @@ var actions: Array[Action] = [] ## モンスターが持つ技
 var chances: Array[int] = [] ## 選ばれた技の出現確率
 var text_tween: Tween
 
+var elements_ratio := PackedInt32Array() ## [member Element.id]をindexとして、対応する技が登録されている出現確率の合計
+var damage_type_ratio := PackedInt32Array() ## [member ActionData.damage_type]をindexとして、対応する技が登録されている出現確率の合計
+
+func _ready() -> void:
+	elements_ratio.resize(ELEMENTS_COUNT)
+	damage_type_ratio.resize(DAMAGE_TYPE_COUNT)
 
 func on_mode_entered() -> void:
 	parent.camera.offset = Vector2(960, 540)
@@ -421,14 +431,12 @@ func _on_control_status_mode_confirm_button_up() -> void:
 func _update_statistics_data() -> void:
 	_update_elements_ratio_label()
 	_update_damage_type_ratio_label()
+	_update_average_action_power_label()
+	_update_average_action_mp_label()
 	
-## [method update_pie_chart]で呼ばれ、現在の出現確率を基に技属性の比率を算出して表示します[br]
+## [method _update_statistics_data]で呼ばれ、現在の出現確率を基に技属性の比率を算出して表示します[br]
 ## 複数属性を持つ技の場合、それぞれの属性の比率が増加するため、合計値が100%を超えることがあります。
 func _update_elements_ratio_label() -> void:
-	const ELEMENTS_COUNT: int = 13 ## 属性の種類数
-	
-	var elements_ratio := PackedInt32Array() ## 各属性IDに対応する技が登録されている出現確率の合計
-	elements_ratio.resize(ELEMENTS_COUNT)
 	elements_ratio.fill(0)
 	
 	for i in pie_chart.actions.size():
@@ -464,14 +472,28 @@ func _update_elements_ratio_label() -> void:
 	
 	elements_ratio_label.text = elements_ratio_text
 
-
+## [method _update_statistics_data]で呼ばれ、現在の出現確率を基に[member ActionData.damage_type]の比率を算出して表示します[br]
+## [member damage_type_ratio]では「なし」「物理」「魔法」の順に格納されますが、表示は「物理」「魔法」「その他」の順になります。
 func _update_damage_type_ratio_label() -> void:
-	const DAMAGE_TYPE_COUNT: int = 3
-	var damage_type_ratio := PackedInt32Array()
-	damage_type_ratio.resize(DAMAGE_TYPE_COUNT)
 	damage_type_ratio.fill(0)
 	
 	for i in pie_chart.actions.size():
 		damage_type_ratio[actions[i].data.damage_type] += pie_chart.chances[i]
 	
 	damage_type_ratio_label.text = "ダメージ分類比率:[color=red]物理[/color] %d%% / [color=dodger_blue]魔法[/color] %d%% / その他 %d%%" % [damage_type_ratio[1], damage_type_ratio[2], damage_type_ratio[0]]
+
+## [method _update_statistics_data]で呼ばれ、現在の出現確率を基に[member ActionData.ppwer]の平均値を算出して表示します[br]
+func _update_average_action_power_label() -> void:
+	var average_action_power: int = 0
+	for i in pie_chart.actions.size():
+		average_action_power += pie_chart.actions[i].power * (pie_chart.chances[i] / 100)
+	
+	average_action_power_label.text = "ターン平均[color=red]Power[/color]: [color=red]%d[/color]" % average_action_power
+
+## [method _update_statistics_data]で呼ばれ、現在の出現確率を基に[member ActionData.mp]の平均値を算出して表示します[br]
+func _update_average_action_mp_label() -> void:
+	var average_action_mp: int = 0
+	for i in pie_chart.actions.size():
+		average_action_mp += pie_chart.actions[i].mp * (pie_chart.chances[i] / 100)
+	
+	average_action_mp_label.text = "ターン平均消費[color=aqua]MP[/color]: [color=aqua]%d[/color]" % average_action_mp
