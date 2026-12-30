@@ -1,0 +1,512 @@
+[gd_scene load_steps=37 format=3 uid="uid://hp8mpu1ifhuu"]
+
+[ext_resource type="Theme" uid="uid://d1ilrudxl0rhs" path="res://asset/theme/default_font_50.tres" id="1_q4jhk"]
+[ext_resource type="Script" uid="uid://b0iwm8v37m0s0" path="res://src/component/status_bar.gd" id="2_0nr7j"]
+
+[sub_resource type="Theme" id="Theme_wxf0y"]
+default_font_size = 30
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_65wfk"]
+bg_color = Color(0, 0, 0, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_bottom = 2
+border_color = Color(1, 0.498039, 0.313726, 1)
+expand_margin_left = 4.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bpxg8"]
+bg_color = Color(0, 0, 0, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_bottom = 2
+border_color = Color(0, 1, 1, 1)
+expand_margin_left = 4.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vvghh"]
+bg_color = Color(0, 0, 0, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_bottom = 2
+border_color = Color(0, 1, 1, 1)
+expand_margin_left = 4.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pdyfb"]
+bg_color = Color(0, 0, 0, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_bottom = 2
+border_color = Color(0.196078, 0.803922, 0.196078, 1)
+expand_margin_left = 4.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qtve7"]
+bg_color = Color(0, 0, 0, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_bottom = 2
+border_color = Color(1, 0.647059, 0, 1)
+expand_margin_left = 4.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gnw6t"]
+bg_color = Color(0, 0, 0, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_bottom = 2
+border_color = Color(0.678431, 0.847059, 0.901961, 1)
+expand_margin_left = 4.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yl3bq"]
+bg_color = Color(0, 0, 0, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_bottom = 2
+border_color = Color(0.117647, 0.564706, 1, 1)
+expand_margin_left = 4.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_f82ht"]
+bg_color = Color(0, 0, 0, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_bottom = 2
+border_color = Color(0.933333, 0.509804, 0.933333, 1)
+expand_margin_left = 4.0
+
+[sub_resource type="Theme" id="Theme_x8b3g"]
+default_font_size = 30
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_asahe"]
+bg_color = Color(0, 0, 0, 1)
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.498039, 0.313726, 1)
+expand_margin_left = 4.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7qo6o"]
+bg_color = Color(0, 0, 0, 1)
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 1, 1, 1)
+expand_margin_left = 4.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_181v0"]
+bg_color = Color(0, 0, 0, 1)
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 1, 1, 1)
+expand_margin_left = 4.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_uk3xi"]
+bg_color = Color(0, 0, 0, 1)
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.196078, 0.803922, 0.196078, 1)
+expand_margin_left = 4.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_37mp0"]
+bg_color = Color(0, 0, 0, 1)
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.647059, 0, 1)
+expand_margin_left = 4.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sxish"]
+bg_color = Color(0, 0, 0, 1)
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.678431, 0.847059, 0.901961, 1)
+expand_margin_left = 4.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_p5xnt"]
+bg_color = Color(0, 0, 0, 1)
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.117647, 0.564706, 1, 1)
+expand_margin_left = 4.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ahcus"]
+bg_color = Color(0, 0, 0, 1)
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.933333, 0.509804, 0.933333, 1)
+expand_margin_left = 4.0
+
+[sub_resource type="Gradient" id="Gradient_crhb1"]
+offsets = PackedFloat32Array(0, 0.5)
+colors = PackedColorArray(1, 1, 1, 1, 1, 0.498039, 0.313726, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_epq06"]
+gradient = SubResource("Gradient_crhb1")
+width = 1
+height = 49
+fill_to = Vector2(0, 1)
+
+[sub_resource type="Gradient" id="Gradient_epq06"]
+offsets = PackedFloat32Array(0, 0.5)
+colors = PackedColorArray(1, 1, 1, 1, 0, 1, 1, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_j08b8"]
+gradient = SubResource("Gradient_epq06")
+width = 1
+height = 49
+fill_to = Vector2(0, 1)
+
+[sub_resource type="Gradient" id="Gradient_e1jok"]
+offsets = PackedFloat32Array(0, 0.5)
+colors = PackedColorArray(1, 1, 1, 1, 0, 1, 1, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_0c3n4"]
+gradient = SubResource("Gradient_e1jok")
+width = 1
+height = 49
+fill_to = Vector2(0, 1)
+
+[sub_resource type="Gradient" id="Gradient_lfr5f"]
+offsets = PackedFloat32Array(0, 0.5)
+colors = PackedColorArray(1, 1, 1, 1, 0.196078, 0.803922, 0.196078, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_lvrxx"]
+gradient = SubResource("Gradient_lfr5f")
+width = 1
+height = 49
+fill_to = Vector2(0, 1)
+
+[sub_resource type="Gradient" id="Gradient_66jsg"]
+offsets = PackedFloat32Array(0, 0.5)
+colors = PackedColorArray(1, 1, 1, 1, 1, 0.647059, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_ydts3"]
+gradient = SubResource("Gradient_66jsg")
+width = 1
+height = 49
+fill_to = Vector2(0, 1)
+
+[sub_resource type="Gradient" id="Gradient_gftk7"]
+offsets = PackedFloat32Array(0, 0.5)
+colors = PackedColorArray(1, 1, 1, 1, 0.678431, 0.847059, 0.901961, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_2uk2t"]
+gradient = SubResource("Gradient_gftk7")
+width = 1
+height = 49
+fill_to = Vector2(0, 1)
+
+[sub_resource type="Gradient" id="Gradient_e7hon"]
+offsets = PackedFloat32Array(0, 0.5)
+colors = PackedColorArray(1, 1, 1, 1, 0.117647, 0.564706, 1, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_gcshb"]
+gradient = SubResource("Gradient_e7hon")
+width = 1
+height = 49
+fill_to = Vector2(0, 1)
+
+[sub_resource type="Gradient" id="Gradient_idr3v"]
+offsets = PackedFloat32Array(0, 0.5)
+colors = PackedColorArray(1, 1, 1, 1, 0.933333, 0.509804, 0.933333, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_mmr34"]
+gradient = SubResource("Gradient_idr3v")
+width = 1
+height = 49
+fill_to = Vector2(0, 1)
+
+[node name="StatusBar" type="HBoxContainer"]
+offset_right = 590.0
+offset_bottom = 420.0
+theme = ExtResource("1_q4jhk")
+script = ExtResource("2_0nr7j")
+all_form_status = Array[PackedInt32Array]([PackedInt32Array(10, 20, 30, 40, 50, 60, 70, 80), PackedInt32Array(160, 150, 140, 130, 120, 110, 100, 160)])
+
+[node name="StatusNameContainer" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme = SubResource("Theme_wxf0y")
+
+[node name="HpName" type="RichTextLabel" parent="StatusNameContainer"]
+clip_contents = false
+custom_minimum_size = Vector2(90, 49)
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/normal = SubResource("StyleBoxFlat_65wfk")
+bbcode_enabled = true
+text = "[color=coral]HP [font_size=2]                   [/font_size][/color]:"
+vertical_alignment = 1
+metadata/help_text = "体力。0になると先頭不能になります。"
+
+[node name="MaxMpName" type="RichTextLabel" parent="StatusNameContainer"]
+clip_contents = false
+custom_minimum_size = Vector2(90, 49)
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/line_separation = -16
+theme_override_styles/normal = SubResource("StyleBoxFlat_bpxg8")
+bbcode_enabled = true
+text = "[table=2]
+[cell][font_size=20][color=aqua]MP
+max   [/color][/font_size][/cell]
+[cell][center]:[/center][/cell]"
+vertical_alignment = 1
+metadata/help_text = "保有できる魔力の最大値。[color=red]この値はレベルアップでは増加しない。[/color]この値の20%が溜まった状態で、バトルが始まります。"
+
+[node name="SupplyMpName" type="RichTextLabel" parent="StatusNameContainer"]
+clip_contents = false
+custom_minimum_size = Vector2(90, 49)
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/line_separation = -16
+theme_override_styles/normal = SubResource("StyleBoxFlat_vvghh")
+bbcode_enabled = true
+text = "[table=2]
+[cell][font_size=20][color=aqua]MP
+supply[/color][/font_size][/cell]
+[cell][center]:[/center][/cell]"
+vertical_alignment = 1
+metadata/help_text = "行動可能になった時、回復する魔力の量。[color=red]この値はレベルアップでは増加しない。[/color]"
+
+[node name="SpdName" type="RichTextLabel" parent="StatusNameContainer"]
+clip_contents = false
+custom_minimum_size = Vector2(90, 49)
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/normal = SubResource("StyleBoxFlat_pdyfb")
+bbcode_enabled = true
+text = "[color=limegreen]SPD[font_size=2]                   [/font_size][/color]:"
+vertical_alignment = 1
+metadata/help_text = "素早さ。[color=red]この値はレベルアップでは増加しにくい。[/color]ゲージが溜まる速度を表しており、ゲージが溜まると行動可能になります。"
+
+[node name="AtkName" type="RichTextLabel" parent="StatusNameContainer"]
+clip_contents = false
+custom_minimum_size = Vector2(90, 49)
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/normal = SubResource("StyleBoxFlat_qtve7")
+bbcode_enabled = true
+text = "[color=orange]ATK[font_size=2]                   [/font_size][/color]:"
+vertical_alignment = 1
+metadata/help_text = "物理攻撃力。この値が大きいほど、物理技で与えるダメージが大きくなります。"
+
+[node name="DefName" type="RichTextLabel" parent="StatusNameContainer"]
+clip_contents = false
+custom_minimum_size = Vector2(90, 49)
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/normal = SubResource("StyleBoxFlat_gnw6t")
+bbcode_enabled = true
+text = "[color=lightblue]DEF[font_size=2]                   [/font_size][/color]:"
+vertical_alignment = 1
+metadata/help_text = "物理防御力。この値が大きいほど、物理技で受けるダメージが小さくなります。"
+
+[node name="MagName" type="RichTextLabel" parent="StatusNameContainer"]
+clip_contents = false
+custom_minimum_size = Vector2(90, 49)
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/normal = SubResource("StyleBoxFlat_yl3bq")
+bbcode_enabled = true
+text = "[color=dodgerblue]MAG[font_size=2]                   [/font_size][/color]:"
+vertical_alignment = 1
+metadata/help_text = "魔法攻撃力。この値が大きいほど、魔法技で与えるダメージが大きくなります。"
+
+[node name="ResName" type="RichTextLabel" parent="StatusNameContainer"]
+clip_contents = false
+custom_minimum_size = Vector2(90, 49)
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/normal = SubResource("StyleBoxFlat_f82ht")
+bbcode_enabled = true
+text = "[color=violet]RES[font_size=2]                   [/font_size][/color]:"
+vertical_alignment = 1
+metadata/help_text = "魔法防御力。この値が大きいほど、魔法技で受けるダメージが小さくなります。"
+
+[node name="StatusValueContainer" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme = SubResource("Theme_x8b3g")
+
+[node name="HpValue" type="RichTextLabel" parent="StatusValueContainer"]
+clip_contents = false
+custom_minimum_size = Vector2(70, 49)
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/normal = SubResource("StyleBoxFlat_asahe")
+bbcode_enabled = true
+text = "  10"
+vertical_alignment = 1
+metadata/help_text = "体力。0になると先頭不能になります。"
+
+[node name="MaxMpValue" type="RichTextLabel" parent="StatusValueContainer"]
+clip_contents = false
+custom_minimum_size = Vector2(70, 49)
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/line_separation = -16
+theme_override_styles/normal = SubResource("StyleBoxFlat_7qo6o")
+bbcode_enabled = true
+text = "  20"
+vertical_alignment = 1
+metadata/help_text = "保有できる魔力の最大値。[color=red]この値はレベルアップでは増加しない。[/color]この値の20%が溜まった状態で、バトルが始まります。"
+
+[node name="SupplyMpValue" type="RichTextLabel" parent="StatusValueContainer"]
+clip_contents = false
+custom_minimum_size = Vector2(70, 49)
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/line_separation = -16
+theme_override_styles/normal = SubResource("StyleBoxFlat_181v0")
+bbcode_enabled = true
+text = "  30"
+vertical_alignment = 1
+metadata/help_text = "行動可能になった時、回復する魔力の量。[color=red]この値はレベルアップでは増加しない。[/color]"
+
+[node name="SpdValue" type="RichTextLabel" parent="StatusValueContainer"]
+clip_contents = false
+custom_minimum_size = Vector2(70, 49)
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/normal = SubResource("StyleBoxFlat_uk3xi")
+bbcode_enabled = true
+text = "  40"
+vertical_alignment = 1
+metadata/help_text = "素早さ。[color=red]この値はレベルアップでは増加しにくい。[/color]ゲージが溜まる速度を表しており、ゲージが溜まると行動可能になります。"
+
+[node name="AtkValue" type="RichTextLabel" parent="StatusValueContainer"]
+clip_contents = false
+custom_minimum_size = Vector2(70, 49)
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/normal = SubResource("StyleBoxFlat_37mp0")
+bbcode_enabled = true
+text = "  50"
+vertical_alignment = 1
+metadata/help_text = "物理攻撃力。この値が大きいほど、物理技で与えるダメージが大きくなります。"
+
+[node name="DefValue" type="RichTextLabel" parent="StatusValueContainer"]
+clip_contents = false
+custom_minimum_size = Vector2(70, 49)
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/normal = SubResource("StyleBoxFlat_sxish")
+bbcode_enabled = true
+text = "  60"
+vertical_alignment = 1
+metadata/help_text = "物理防御力。この値が大きいほど、物理技で受けるダメージが小さくなります。"
+
+[node name="MagValue" type="RichTextLabel" parent="StatusValueContainer"]
+clip_contents = false
+custom_minimum_size = Vector2(70, 49)
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/normal = SubResource("StyleBoxFlat_p5xnt")
+bbcode_enabled = true
+text = "  70"
+vertical_alignment = 1
+metadata/help_text = "魔法攻撃力。この値が大きいほど、魔法技で与えるダメージが大きくなります。"
+
+[node name="ResValue" type="RichTextLabel" parent="StatusValueContainer"]
+clip_contents = false
+custom_minimum_size = Vector2(70, 49)
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/normal = SubResource("StyleBoxFlat_ahcus")
+bbcode_enabled = true
+text = "  80"
+vertical_alignment = 1
+metadata/help_text = "魔法防御力。この値が大きいほど、魔法技で受けるダメージが小さくなります。"
+
+[node name="StatusBarContainer" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="HpBarContainer" type="HBoxContainer" parent="StatusBarContainer"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="HpBar" type="TextureRect" parent="StatusBarContainer/HpBarContainer"]
+custom_minimum_size = Vector2(0.5, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+texture = SubResource("GradientTexture2D_epq06")
+metadata/help_text = "体力。0になると先頭不能になります。"
+
+[node name="MaxMpBarContainer" type="HBoxContainer" parent="StatusBarContainer"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="MaxMpBar" type="TextureRect" parent="StatusBarContainer/MaxMpBarContainer"]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+texture = SubResource("GradientTexture2D_j08b8")
+metadata/help_text = "保有できる魔力の最大値。[color=red]この値はレベルアップでは増加しない。[/color]この値の20%が溜まった状態で、バトルが始まります。"
+
+[node name="SupplyMpBarContainer" type="HBoxContainer" parent="StatusBarContainer"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="SupplyMpBar" type="TextureRect" parent="StatusBarContainer/SupplyMpBarContainer"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+texture = SubResource("GradientTexture2D_0c3n4")
+metadata/help_text = "行動可能になった時、回復する魔力の量。[color=red]この値はレベルアップでは増加しない。[/color]"
+
+[node name="SpdBarContainer" type="HBoxContainer" parent="StatusBarContainer"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="SpdBar" type="TextureRect" parent="StatusBarContainer/SpdBarContainer"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+texture = SubResource("GradientTexture2D_lvrxx")
+metadata/help_text = "素早さ。[color=red]この値はレベルアップでは増加しにくい。[/color]ゲージが溜まる速度を表しており、ゲージが溜まると行動可能になります。"
+
+[node name="AtkBarContainer" type="HBoxContainer" parent="StatusBarContainer"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="AtkBar" type="TextureRect" parent="StatusBarContainer/AtkBarContainer"]
+custom_minimum_size = Vector2(10, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+texture = SubResource("GradientTexture2D_ydts3")
+metadata/help_text = "物理攻撃力。この値が大きいほど、物理技で与えるダメージが大きくなります。"
+
+[node name="DefBarContainer" type="HBoxContainer" parent="StatusBarContainer"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="DefBar" type="TextureRect" parent="StatusBarContainer/DefBarContainer"]
+custom_minimum_size = Vector2(12, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+texture = SubResource("GradientTexture2D_2uk2t")
+metadata/help_text = "物理防御力。この値が大きいほど、物理技で受けるダメージが小さくなります。"
+
+[node name="MagBarContainer" type="HBoxContainer" parent="StatusBarContainer"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="MagBar" type="TextureRect" parent="StatusBarContainer/MagBarContainer"]
+custom_minimum_size = Vector2(14, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+texture = SubResource("GradientTexture2D_gcshb")
+metadata/help_text = "魔法攻撃力。この値が大きいほど、魔法技で与えるダメージが大きくなります。"
+
+[node name="ResBarContainer" type="HBoxContainer" parent="StatusBarContainer"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="ResBar" type="TextureRect" parent="StatusBarContainer/ResBarContainer"]
+custom_minimum_size = Vector2(16, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+texture = SubResource("GradientTexture2D_mmr34")
+metadata/help_text = "魔法防御力。この値が大きいほど、魔法技で受けるダメージが小さくなります。"
