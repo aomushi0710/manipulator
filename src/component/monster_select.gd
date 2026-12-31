@@ -14,7 +14,6 @@ var now_monster_id: int ## status関数、同じモンスターかどうかの�
 
 @export var parent: MenuMonster
 @export var status_bar: Control
-@export var evolution_preview_button: OptionButton
 
 @onready var monster_container := %MonsterContainer as VBoxContainer
 
@@ -52,11 +51,6 @@ func on_mode_entered():
 			child.icon_modulate = 1.0
 	
 	get_selected_slot_index.emit()
-	# 全ての形態の項目を追加
-	for i in len(Monster.Form.keys()):
-		if evolution_preview_button.get_selectable_item(true) < i:
-			evolution_preview_button.add_item(Monster.form_names[i], i)
-	evolution_preview_button.disabled = false
 	## 現在選択中のindexに既に存在しているモンスターのデータ
 	var selected_index_monster: MonsterData = Global.player_deck.monster[_selected_slot_index].data
 	for monster in Global.player_deck.monster: # 3体のモンスターを順番に処理

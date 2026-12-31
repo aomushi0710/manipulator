@@ -9,7 +9,6 @@ signal selected_slot_index_changed(index: int)
 const DECK_SIZE: int = 3 ## デッキのサイズ
 
 @export var parent: MenuMonster
-@export var evolution_preview_button: OptionButton
 
 @onready var deck_name_line_edit := %DeckName as LineEdit
 @onready var monster_icon_container := %MonsterIconContainer as  HBoxContainer
@@ -60,22 +59,6 @@ func update(form: Monster.Form) -> void:
 		# ので、無限ループを防止すること
 		if form != Monster.Form.第一形態:
 			evolution_form_changed.emit(Monster.Form.第一形態)
-		
-		evolution_preview_button.disabled = true
-	else:
-		# 足りない形態の分だけ選択肢を追加する
-		for i in range(max_evolution_form + 1):
-			if evolution_preview_button.get_selectable_item(true) < i:
-				evolution_preview_button.add_item(Monster.form_names[i], i)
-		
-		evolution_preview_button.disabled = false
-	
-	## 余分な選択肢を削除する回数
-	var delete_count: int = (
-		evolution_preview_button.get_item_count() - max_evolution_form - 1)
-	for i in max(0, delete_count):
-		evolution_preview_button.remove_item(
-			evolution_preview_button.get_selectable_item(true))
 
 
 func _on_save_button_up() -> void:

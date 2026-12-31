@@ -59,10 +59,22 @@ var selected_slot_index: int ## デッキ内で現在編集中のモンスター
 ## デッキにいるモンスターに影響を与えずに各種データのプレビューを可能にするために使用。
 var selected_monster: Monster:
 	set(value):
-		if value == null:
+		if not value:
 			return
-		selected_monster = value.duplicate(true)
+		
+		selected_monster = value.duplicate(true) as Monster
 		monster_setting.selected_monster = selected_monster
+		
+		# 対応する形態を持たない場合、進化プレビューの選択肢ボタンを無効化
+		var evolution_forms_size: int = selected_monster.data.evolution_forms.size()
+		for i in Monster.form_names.size():
+			if i < evolution_forms_size:
+				evolution_preview_button.set_item_disabled(i, false)
+			else:
+				evolution_preview_button.set_item_disabled(i, true)
+		
+		monster_icon.data = selected_monster.data
+		preview_form = mini(preview_form, selected_monster.data.evolution_forms.size() - 1) as Monster.Form
 
 ## デッキ編成で現在表示中のモンスターの形態。[br]
 ## 値を変更すると自動で[code]update()[/code]関数を呼び、デッキ編成の見た目を変更します。
@@ -70,15 +82,13 @@ var preview_form: Monster.Form:
 	set(form):
 		preview_form = form
 		evolution_preview_button.selected = preview_form
-		match mode:
-			Mode.DECK:
-				deck_menu.update(preview_form)
-			
-			Mode.MONSTER_SELECT:
-				monster_select.update(preview_form)
-			
-			Mode.STATUS, Mode.ACTION:
-				monster_setting.selected_monster.form = preview_form
+		
+		monster_icon.form = preview_form
+		
+		if selected_monster and selected_monster.data.evolution_forms.size() > preview_form:
+			monster_name_label.text = "[b][i]" + selected_monster.data.evolution_forms[preview_form].name + "[/i][/b]"
+		
+		_update_status_bar()
 
 var level: int: ## プレビュー時のモンスターレベル
 	set(value):
@@ -174,6 +184,11 @@ var mode: Mode = Mode.DECK:
 @onready var level_spinbox := %Level as SpinBox
 
 func _ready() -> void:
+	# 全ての形態の項目を追加
+	for i in Monster.form_names.size():
+		if i > evolution_preview_button.get_selectable_item(true):
+			evolution_preview_button.add_item(Monster.form_names[i], i)
+	
 	mode = Mode.DECK
 	help_label.connect_hover_signal($"..")
 

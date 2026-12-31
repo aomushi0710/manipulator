@@ -17,11 +17,7 @@ var element_index: int = 0 ## [member MonsterForm.element]のindex
 	set(value):
 		if data != null:
 			# 対応する形態を持っていない場合は最終形態で表示する
-			if len(data.evolution_forms) <= value:
-				@warning_ignore("int_as_enum_without_cast")
-				form = len(data.evolution_forms) - 1
-			else:	
-				form = value
+			form = mini(value, data.evolution_forms.size() - 1) as Monster.Form
 		
 		_update()
 

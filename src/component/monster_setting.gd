@@ -58,11 +58,6 @@ func on_mode_entered() -> void:
 	for child in action_container.get_children():
 		child.queue_free()
 	
-	# 進化プレビュー選択肢追加
-	parent.evolution_preview_button.clear()
-	for i in len(selected_monster.data.evolution_forms):
-			parent.evolution_preview_button.add_item(Monster.form_names[i], i)
-	
 	# セーブデータ読み込み
 	if selected_monster.data.id in SaveManager.save_data.monster_levels:
 		parent.level_spinbox.value = \
